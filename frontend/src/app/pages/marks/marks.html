@@ -4,10 +4,15 @@
       <h1>Student Marks</h1>
       <p class="sub">
         {{ auth.user?.fullName }} ·
-        <span class="badge" [class.badge-teacher]="auth.isTeacher">{{ auth.user?.designation }}</span>
+        <span class="badge" [class.badge-teacher]="auth.isTeacher" [class.badge-admin]="auth.isAdmin">{{ auth.user?.designation }}</span>
       </p>
     </div>
-    <button class="btn btn-sm btn-outline" (click)="auth.logout()">Log out</button>
+    <div class="topbar-actions">
+      @if (auth.isAdmin) {
+        <a class="btn btn-sm btn-outline" routerLink="/admin">Approvals</a>
+      }
+      <button class="btn btn-sm btn-outline" (click)="auth.logout()">Log out</button>
+    </div>
   </header>
 
   @if (message) {

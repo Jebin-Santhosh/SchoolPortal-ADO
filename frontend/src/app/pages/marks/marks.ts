@@ -1,12 +1,14 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { Mark, MarkForm, MarksService, StudentOption, Subject } from '../../services/marks.service';
 
+
 @Component({
   selector: 'app-marks',
-  imports: [FormsModule, DatePipe],
+  imports: [FormsModule, DatePipe, RouterLink],
   templateUrl: './marks.html',
   styleUrl: './marks.css'
 })
@@ -107,4 +109,6 @@ export class Marks implements OnInit {
   private blank(): MarkForm {
     return { studentId: 0, subjectId: 0, score: 0 };
   }
+
+  
 }

@@ -1,0 +1,56 @@
+<div class="container">
+  <header class="topbar">
+    <div>
+      <h1>Teacher Approvals</h1>
+      <p class="sub">
+        {{ auth.user?.fullName }} ·
+        <span class="badge badge-admin">Admin</span>
+      </p>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-sm btn-outline" routerLink="/marks">View marks</a>
+      <button class="btn btn-sm btn-outline" (click)="auth.logout()">Log out</button>
+    </div>
+  </header>
+
+  @if (message) {
+    <div class="success">{{ message }}</div>
+  }
+  @if (error) {
+    <div class="error">{{ error }}</div>
+  }
+
+  <div class="panel">
+    @if (loading) {
+      <p class="empty">Loading…</p>
+    } @else if (teachers.length === 0) {
+      <p class="empty">No teachers are waiting for approval.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Date of birth</th>
+            <th>Registered</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of teachers; track t.userId) {
+            <tr>
+              <td>{{ t.fullName }}</td>
+              <td>{{ t.email }}</td>
+              <td>{{ t.dateOfBirth | date: 'dd MMM yyyy' }}</td>
+              <td>{{ t.createdAt | date: 'dd MMM yyyy, h:mm a' }}</td>
+              <td class="row-actions">
+                <button class="btn btn-sm btn-success approve-btn" (click)="decide(t, true)">Approve</button>
+                <button class="btn btn-sm btn-danger reject-btn" (click)="decide(t, false)">Reject</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

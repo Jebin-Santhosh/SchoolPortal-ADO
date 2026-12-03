@@ -55,4 +55,8 @@ export class AuthService {
   get isTeacher() {
     return this.user?.designation === 'Teacher';
   }
+
+    get isAdmin() {
+    return this.user?.designation === 'Admin';
+  }
 }

@@ -6,4 +6,7 @@ public interface IUserRepository
 {
     User? GetByEmail(string email);
     int Add(User u);
+    bool AdminExists();
+    List<PendingTeacher> GetPendingTeachers();
+    bool SetTeacherStatus(int id, string status, int adminId);
 }

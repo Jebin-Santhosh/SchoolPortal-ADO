@@ -8,4 +8,5 @@ public class User
     public string Designation { get; set; } = "";
     public string Email { get; set; } = "";
     public string PasswordHash { get; set; } = "";
+    public string Status { get; set; } = "";
 }

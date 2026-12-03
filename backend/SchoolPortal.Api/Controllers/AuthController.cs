@@ -15,7 +15,14 @@ public class AuthController : ControllerBase
     [HttpPost("register")]
     public IActionResult Register(RegisterRequest req)
     {
-        try { return Ok(new { userId = _auth.Register(req), message = "Registered successfully" }); }
+        try
+        {
+            var id = _auth.Register(req);
+            var msg = req.Designation == "Teacher"
+                ? "Registered. An admin must approve your teacher account before you can sign in."
+                : "Registered successfully";
+            return Ok(new { userId = id, message = msg });
+        }
         catch (ArgumentException e) { return BadRequest(e.Message); }
         catch (InvalidOperationException e) { return Conflict(e.Message); }
     }
@@ -23,7 +30,11 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public IActionResult Login(LoginRequest req)
     {
-        var res = _auth.Login(req);
-        return res == null ? Unauthorized("Invalid email or password") : Ok(res);
+        try
+        {
+            var res = _auth.Login(req);
+            return res == null ? Unauthorized("Invalid email or password") : Ok(res);
+        }
+        catch (UnauthorizedAccessException e) { return StatusCode(StatusCodes.Status403Forbidden, e.Message); }
     }
 }

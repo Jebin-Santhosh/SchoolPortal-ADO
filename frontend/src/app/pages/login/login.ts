@@ -21,9 +21,12 @@ export class Login {
     this.error = '';
     this.loading = true;
     this.auth.login(this.email, this.password).subscribe({
-      next: () => this.router.navigate(['/marks']),
+      next: r => this.router.navigate([r.designation === 'Admin' ? '/admin' : '/marks']),
       error: e => {
-        this.error = e.status === 401 ? 'Invalid email or password' : 'Cannot reach the server';
+        this.error =
+          e.status === 401 ? 'Invalid email or password'
+          : e.status === 403 && typeof e.error === 'string' ? e.error
+          : 'Cannot reach the server';
         this.loading = false;
       }
     });

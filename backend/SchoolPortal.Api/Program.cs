@@ -62,6 +62,13 @@ builder.Services.AddCors(o => o.AddPolicy("Frontend", p =>
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var created = scope.ServiceProvider.GetRequiredService<IAuthService>()
+        .EnsureAdmin(app.Configuration["Admin:Email"], app.Configuration["Admin:Password"]);
+    if (created) app.Logger.LogInformation("Initial admin account created");
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

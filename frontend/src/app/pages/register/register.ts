@@ -21,9 +21,9 @@ export class Register {
     this.error = '';
     this.loading = true;
     this.auth.register(this.form).subscribe({
-      next: () => {
-        this.success = 'Account created. Redirecting to sign in…';
-        setTimeout(() => this.router.navigate(['/login']), 1200);
+      next: r => {
+        this.success = r.message;
+        setTimeout(() => this.router.navigate(['/login']), this.form.designation === 'Teacher' ? 3500 : 1200);
       },
       error: e => {
         this.error = typeof e.error === 'string' ? e.error : 'Registration failed';

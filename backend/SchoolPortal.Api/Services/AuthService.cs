@@ -29,7 +29,8 @@ public class AuthService : IAuthService
             DateOfBirth = r.DateOfBirth,
             Designation = r.Designation,
             Email = em,
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword(r.Password)
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(r.Password),
+            Status = r.Designation == "Teacher" ? "Pending" : "Approved"
         });
     }
 
@@ -38,7 +39,26 @@ public class AuthService : IAuthService
         if (r == null || string.IsNullOrWhiteSpace(r.Email) || string.IsNullOrWhiteSpace(r.Password)) return null;
         var u = _repo.GetByEmail(r.Email.Trim().ToLower());
         if (u == null || !BCrypt.Net.BCrypt.Verify(r.Password, u.PasswordHash)) return null;
+        if (u.Status == "Pending") throw new UnauthorizedAccessException("Your teacher account is awaiting admin approval");
+        if (u.Status != "Approved") throw new UnauthorizedAccessException("Your teacher account registration was rejected");
         return new AuthResponse { Token = CreateToken(u), UserId = u.UserId, FullName = u.FullName, Designation = u.Designation };
+    }
+
+    public bool EnsureAdmin(string? email, string? password)
+    {
+        if (_repo.AdminExists()) return false;
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password) || password.Length < 12)
+            throw new InvalidOperationException("No admin account exists. Set Admin:Email and Admin:Password (min 12 characters) with 'dotnet user-secrets'.");
+        _repo.Add(new User
+        {
+            FullName = "System Administrator",
+            DateOfBirth = new DateTime(1990, 1, 1),
+            Designation = "Admin",
+            Email = email.Trim().ToLower(),
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
+            Status = "Approved"
+        });
+        return true;
     }
 
     private string CreateToken(User u)
