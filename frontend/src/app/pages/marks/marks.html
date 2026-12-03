@@ -1,0 +1,7 @@
+<div class="page">
+  <div class="card">
+    <h1>Welcome, {{ auth.user?.fullName }}</h1>
+    <p class="sub">You are signed in as <strong>{{ auth.user?.designation }}</strong></p>
+    <button class="btn btn-outline" (click)="auth.logout()">Log out</button>
+  </div>
+</div>

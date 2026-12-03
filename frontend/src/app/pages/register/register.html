@@ -1,0 +1,45 @@
+<div class="page">
+  <form class="card" (ngSubmit)="submit()">
+    <h1>Create account</h1>
+    <p class="sub">Register as a Teacher or Student</p>
+
+    @if (error) {
+      <div class="error">{{ error }}</div>
+    }
+    @if (success) {
+      <div class="success">{{ success }}</div>
+    }
+
+    <div class="field">
+      <label for="fullName">Full name</label>
+      <input id="fullName" name="fullName" [(ngModel)]="form.fullName" required />
+    </div>
+
+    <div class="field">
+      <label for="dob">Date of birth</label>
+      <input id="dob" name="dob" type="date" [(ngModel)]="form.dateOfBirth" required />
+    </div>
+
+    <div class="field">
+      <label for="designation">Designation</label>
+      <select id="designation" name="designation" [(ngModel)]="form.designation">
+        <option value="Student">Student</option>
+        <option value="Teacher">Teacher</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" [(ngModel)]="form.email" required />
+    </div>
+
+    <div class="field">
+      <label for="password">Password (min 6 characters)</label>
+      <input id="password" name="password" type="password" [(ngModel)]="form.password" required minlength="6" />
+    </div>
+
+    <button class="btn" type="submit" [disabled]="loading">{{ loading ? 'Creating…' : 'Register' }}</button>
+
+    <div class="switch">Already registered? <a routerLink="/login">Sign in</a></div>
+  </form>
+</div>
