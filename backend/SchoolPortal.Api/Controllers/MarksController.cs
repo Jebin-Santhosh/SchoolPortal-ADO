@@ -2,11 +2,14 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using SchoolPortal.Api.Models;
 using SchoolPortal.Api.Services;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SchoolPortal.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class MarksController : ControllerBase
 {
     private readonly IMarkService _svc;
@@ -24,19 +27,27 @@ public class MarksController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Teacher")]
     public IActionResult Add(MarkRequest req) => Run(() =>
     {
+        req.EnteredBy = CurrentUserId();
         var id = _svc.Add(req);
         return CreatedAtAction(nameof(GetById), new { id }, _svc.GetById(id));
     });
 
     [HttpPut("{id}")]
+    [Authorize(Roles = "Teacher")]
     public IActionResult Update(int id, MarkRequest req) => Run(() =>
-        _svc.Update(id, req) ? Ok(_svc.GetById(id)) : NotFound());
+    {
+        req.EnteredBy = CurrentUserId();
+        return _svc.Update(id, req) ? Ok(_svc.GetById(id)) : NotFound();
+    });
 
     [HttpDelete("{id}")]
+    [Authorize(Roles = "Teacher")]
     public IActionResult Delete(int id) => _svc.Delete(id) ? NoContent() : NotFound();
 
+    private int CurrentUserId() => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
     private IActionResult Run(Func<IActionResult> f)
     {
         try { return f(); }
