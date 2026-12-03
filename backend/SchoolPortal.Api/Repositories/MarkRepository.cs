@@ -86,6 +86,6 @@ public class MarkRepository : IMarkRepository
         SubjectName = (string)rd["SubjectName"],
         Score = (int)rd["Score"],
         EnteredBy = (int)rd["EnteredBy"],
-        UpdatedAt = (DateTime)rd["UpdatedAt"]
+        UpdatedAt = DateTime.SpecifyKind((DateTime)rd["UpdatedAt"], DateTimeKind.Utc)
     };
 }

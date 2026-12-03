@@ -1,7 +1,105 @@
-<div class="page">
-  <div class="card">
-    <h1>Welcome, {{ auth.user?.fullName }}</h1>
-    <p class="sub">You are signed in as <strong>{{ auth.user?.designation }}</strong></p>
-    <button class="btn btn-outline" (click)="auth.logout()">Log out</button>
+<div class="container">
+  <header class="topbar">
+    <div>
+      <h1>Student Marks</h1>
+      <p class="sub">
+        {{ auth.user?.fullName }} ·
+        <span class="badge" [class.badge-teacher]="auth.isTeacher">{{ auth.user?.designation }}</span>
+      </p>
+    </div>
+    <button class="btn btn-sm btn-outline" (click)="auth.logout()">Log out</button>
+  </header>
+
+  @if (message) {
+    <div class="success">{{ message }}</div>
+  }
+  @if (error && !showForm) {
+    <div class="error">{{ error }}</div>
+  }
+
+  @if (auth.isTeacher) {
+    @if (showForm) {
+      <form class="panel" (ngSubmit)="save()">
+        <h2>{{ editingId ? 'Edit mark' : 'Add mark' }}</h2>
+
+        @if (error) {
+          <div class="error">{{ error }}</div>
+        }
+
+        <div class="row">
+          <div class="field">
+            <label for="student">Student</label>
+            <select id="student" name="student" [(ngModel)]="form.studentId">
+              <option [ngValue]="0" disabled>Select student</option>
+              @for (s of students; track s.userId) {
+                <option [ngValue]="s.userId">{{ s.fullName }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="subject">Subject</label>
+            <select id="subject" name="subject" [(ngModel)]="form.subjectId">
+              <option [ngValue]="0" disabled>Select subject</option>
+              @for (s of subjects; track s.subjectId) {
+                <option [ngValue]="s.subjectId">{{ s.subjectName }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="score">Score (0–100)</label>
+            <input id="score" name="score" type="number" min="0" max="100" [(ngModel)]="form.score" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-sm" type="submit" [disabled]="saving || !valid">{{ saving ? 'Saving…' : 'Save' }}</button>
+          <button class="btn btn-sm btn-outline" type="button" (click)="cancel()">Cancel</button>
+        </div>
+      </form>
+    } @else {
+      <button class="btn btn-sm add-btn" (click)="openAdd()">+ Add mark</button>
+    }
+  } @else {
+    <p class="readonly-note">You have read-only access to marks.</p>
+  }
+
+  <div class="panel">
+    @if (loading) {
+      <p class="empty">Loading…</p>
+    } @else if (marks.length === 0) {
+      <p class="empty">No marks yet.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Subject</th>
+            <th>Score</th>
+            <th>Last updated</th>
+            @if (auth.isTeacher) {
+              <th></th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of marks; track m.markId) {
+            <tr>
+              <td>{{ m.studentName }}</td>
+              <td>{{ m.subjectName }}</td>
+              <td>{{ m.score }}</td>
+              <td>{{ m.updatedAt | date: 'dd MMM yyyy, h:mm a' }}</td>
+              @if (auth.isTeacher) {
+                <td class="row-actions">
+                  <button class="btn btn-sm btn-outline edit-btn" (click)="openEdit(m)">Edit</button>
+                  <button class="btn btn-sm btn-danger delete-btn" (click)="remove(m)">Delete</button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
   </div>
 </div>
