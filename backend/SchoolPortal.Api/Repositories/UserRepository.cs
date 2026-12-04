@@ -9,6 +9,29 @@ public class UserRepository : IUserRepository
 
     public UserRepository(IConfiguration cfg) => _cs = cfg.GetConnectionString("Default")!;
 
+    public User? GetById(int id)
+    {
+        using var con = new SqlConnection(_cs);
+        using var cmd = new SqlCommand(@"
+            SELECT UserId, FullName, DateOfBirth, Designation, Email, PasswordHash, Status
+            FROM Users
+            WHERE UserId = @id", con);
+        cmd.Parameters.AddWithValue("@id", id);
+        con.Open();
+        using var rd = cmd.ExecuteReader();
+        if (!rd.Read()) return null;
+        return new User
+        {
+            UserId = (int)rd["UserId"],
+            FullName = (string)rd["FullName"],
+            DateOfBirth = (DateTime)rd["DateOfBirth"],
+            Designation = (string)rd["Designation"],
+            Email = (string)rd["Email"],
+            PasswordHash = (string)rd["PasswordHash"],
+            Status = (string)rd["Status"]
+        };
+    }
+
     public User? GetByEmail(string email)
     {
         using var con = new SqlConnection(_cs);

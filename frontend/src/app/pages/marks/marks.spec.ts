@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 import { Marks } from './marks';
 import { Mark, MarksService } from '../../services/marks.service';
+import { AuthService } from '../../services/auth.service';
 
 describe('Marks page', () => {
   let api: jasmine.SpyObj<MarksService>;
@@ -13,7 +14,6 @@ describe('Marks page', () => {
   ];
 
   function setup(role: 'Teacher' | 'Student', load$: Observable<Mark[]> = of(rows)) {
-    localStorage.setItem('auth', JSON.stringify({ token: 't', userId: 1, fullName: 'Test User', designation: role }));
     api = jasmine.createSpyObj<MarksService>('MarksService', ['getAll', 'getStudents', 'getSubjects', 'add', 'update', 'delete']);
     api.getAll.and.returnValue(load$);
     api.getStudents.and.returnValue(of([{ userId: 2, fullName: 'Ravi Student' }]));
@@ -22,12 +22,11 @@ describe('Marks page', () => {
       imports: [Marks],
       providers: [{ provide: MarksService, useValue: api }, provideHttpClient(), provideRouter([])]
     });
+    TestBed.inject(AuthService).user = { userId: 1, fullName: 'Test User', designation: role };
     const f = TestBed.createComponent(Marks);
     f.detectChanges();
     return f;
   }
-
-  afterEach(() => localStorage.clear());
 
   it('shows Add, Edit and Delete buttons to a Teacher', () => {
     const el: HTMLElement = setup('Teacher').nativeElement;
