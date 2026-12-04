@@ -1,1 +1,1 @@
-export const API_URL = 'https://localhost:44320/api';
+export const API_URL = '/api';

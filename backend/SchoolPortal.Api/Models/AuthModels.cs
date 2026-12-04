@@ -17,8 +17,24 @@ public class LoginRequest
 
 public class AuthResponse
 {
-    public string Token { get; set; } = "";
     public int UserId { get; set; }
     public string FullName { get; set; } = "";
     public string Designation { get; set; } = "";
+}
+
+public class AuthTokens
+{
+    public AuthResponse User { get; set; } = new();
+    public string AccessToken { get; set; } = "";
+    public DateTime AccessExpiresAt { get; set; }
+    public string RefreshToken { get; set; } = "";
+    public DateTime RefreshExpiresAt { get; set; }
+}
+
+public class RefreshToken
+{
+    public int UserId { get; set; }
+    public string TokenHash { get; set; } = "";
+    public DateTime ExpiresAt { get; set; }
+    public DateTime? RevokedAt { get; set; }
 }
