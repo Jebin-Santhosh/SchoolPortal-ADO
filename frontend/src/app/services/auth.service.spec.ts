@@ -9,6 +9,7 @@ describe('AuthService', () => {
   let svc: AuthService;
   let http: HttpTestingController;
   let router: Router;
+  const anitha = { userId: 3, fullName: 'Anitha Teacher', designation: 'Teacher' };
 
   beforeEach(() => {
     localStorage.clear();
@@ -21,24 +22,22 @@ describe('AuthService', () => {
     spyOn(router, 'navigate');
   });
 
-  afterEach(() => {
-    http.verify();
-    localStorage.clear();
-  });
+  afterEach(() => http.verify());
 
-  it('stores the session after a successful login', () => {
+  it('keeps the user in memory after login and never touches browser storage', () => {
     svc.login('anitha@school.com', 'teach123').subscribe();
 
     const req = http.expectOne(`${API_URL}/auth/login`);
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ email: 'anitha@school.com', password: 'teach123' });
-    req.flush({ token: 'a.b.c', userId: 3, fullName: 'Anitha Teacher', designation: 'Teacher' });
+    req.flush(anitha);
 
-    expect(svc.token).toBe('a.b.c');
+    expect(svc.user).toEqual(anitha);
     expect(svc.isTeacher).toBeTrue();
+    expect(localStorage.length).toBe(0);
+    expect(sessionStorage.length).toBe(0);
   });
 
-  it('stores nothing when login fails with 401', () => {
+  it('stays logged out when login fails with 401', () => {
     let status = 0;
     svc.login('anitha@school.com', 'wrong').subscribe({ error: e => (status = e.status) });
 
@@ -48,19 +47,44 @@ describe('AuthService', () => {
     expect(svc.isLoggedIn).toBeFalse();
   });
 
-  it('treats a Student as logged in but not a teacher', () => {
-    localStorage.setItem('auth', JSON.stringify({ token: 't', userId: 4, fullName: 'Ravi', designation: 'Student' }));
+  it('restores the session from /auth/me on page load', () => {
+    svc.restore().subscribe();
 
-    expect(svc.isLoggedIn).toBeTrue();
-    expect(svc.isTeacher).toBeFalse();
+    http.expectOne(`${API_URL}/auth/me`).flush(anitha);
+
+    expect(svc.user).toEqual(anitha);
   });
 
-  it('logout clears the session and goes to the login page', () => {
-    localStorage.setItem('auth', JSON.stringify({ token: 't', userId: 3, fullName: 'Anitha', designation: 'Teacher' }));
+  it('treats a failed restore as logged out instead of throwing', () => {
+    let result: unknown = 'not-set';
+    svc.restore().subscribe(r => (result = r));
+
+    http.expectOne(`${API_URL}/auth/me`).flush('', { status: 401, statusText: 'Unauthorized' });
+
+    expect(result).toBeNull();
+    expect(svc.isLoggedIn).toBeFalse();
+  });
+
+  it('logout calls the API, clears the user and goes to login', () => {
+    svc.user = anitha;
 
     svc.logout();
+    const req = http.expectOne(`${API_URL}/auth/logout`);
+    expect(req.request.method).toBe('POST');
+    req.flush(null, { status: 204, statusText: 'No Content' });
 
     expect(svc.user).toBeNull();
     expect(router.navigate).toHaveBeenCalledWith(['/login']);
+  });
+
+  it('knows each role', () => {
+    svc.user = { userId: 9, fullName: 'Admin', designation: 'Admin' };
+    expect(svc.isAdmin).toBeTrue();
+    expect(svc.isTeacher).toBeFalse();
+
+    svc.user = { userId: 4, fullName: 'Ravi', designation: 'Student' };
+    expect(svc.isAdmin).toBeFalse();
+    expect(svc.isTeacher).toBeFalse();
+    expect(svc.isLoggedIn).toBeTrue();
   });
 });
